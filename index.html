@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>e-Rapor SMK Digital</title>
+<meta name="theme-color" content="#1c5bd6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231c5bd6'/%3E%3Ctext x='50' y='66' font-size='54' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EeR%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ HALAMAN MASUK ============ -->
+<div id="login-screen">
+  <nav class="login-nav">
+    <a class="active"><i class="fa-solid fa-lock-open"></i> Masuk</a>
+    <a class="kuning" href="#panduan" id="lnk-panduan"><i class="fa-regular fa-file-lines"></i> Panduan Aplikasi</a>
+    <a class="kuning" href="#reset" id="lnk-reset"><i class="fa-solid fa-key"></i> Reset Password</a>
+  </nav>
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo" id="login-logo"><span>e-Rapor</span> SMK</div>
+      <h2><i class="fa-solid fa-right-to-bracket"></i> MASUK</h2>
+      <p class="sub">Silahkan Masuk Untuk Memulai Aplikasi</p>
+      <div class="field"><label>Username</label><input id="lg-user" autocomplete="username" placeholder="Isi dengan pengguna"></div>
+      <div class="field"><label>Password</label><input id="lg-pass" type="password" autocomplete="current-password" placeholder="Ketikkan Kata Sandi"><button type="button" class="eye" id="lg-eye" aria-label="Tampilkan sandi"><i class="fa-regular fa-eye-slash"></i></button></div>
+      <div class="field"><label>Sekolah</label><select id="lg-sekolah"><option>Memuat…</option></select></div>
+      <div class="field"><label>Semester</label><select id="lg-periode"><option value="">Pilih Semester</option></select></div>
+      <div class="lupa"><a href="#reset" id="lnk-lupa">Lupa Password ?</a></div>
+      <button class="btn-masuk" id="lg-btn"><i class="fa-solid fa-lock-open"></i> Masuk</button>
+      <div class="login-msg" id="lg-msg"></div>
+      <p class="login-foot">e-Rapor SMK Digital By Badsy Studio</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APLIKASI ============ -->
+<div id="app" hidden>
+  <aside id="sidebar">
+    <div class="brand"><span class="logo-box">eR</span><b>e-Rapor SMK</b><button id="btn-collapse" aria-label="Ciutkan menu"><i class="fa-solid fa-angles-left"></i></button></div>
+    <nav id="menu"></nav>
+  </aside>
+  <div id="scrim"></div>
+  <div id="main">
+    <header id="topbar">
+      <button id="btn-burger" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+      <div class="ttl" id="ttl">Aplikasi e-Rapor</div>
+      <div class="usr" id="usr">
+        <button id="usr-btn"><span class="av"><i class="fa-solid fa-user"></i></span><span class="nm" id="usr-nm"></span></button>
+        <div class="dd" id="usr-dd" hidden>
+          <div class="who"><b id="dd-nm"></b><small id="dd-role"></small></div>
+          <a data-go="profil"><i class="fa-regular fa-user"></i> Profil</a>
+          <a id="dd-tema"><i class="fa-solid fa-circle-half-stroke"></i> Ubah Tampilan</a>
+          <a data-go="info"><i class="fa-solid fa-circle-info"></i> Info Aplikasi</a>
+          <a id="dd-keluar"><i class="fa-solid fa-power-off"></i> Keluar</a>
+        </div>
+      </div>
+    </header>
+    <div id="progressbar"></div>
+    <main id="view"></main>
+    <footer id="foot">Aplikasi e-Rapor SMK Digital | Versi <span id="ver">1.0.0</span> | Badsy Studio · Mengacu pada Panduan e-Rapor SMK 2025.1</footer>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="modal-root"></div>
+<div id="print-root" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" defer></script>
+<script src="js/config.js"></script>
+<script src="js/core.js" defer></script>
+<script src="js/views-master.js" defer></script>
+<script src="js/views-nilai.js" defer></script>
+<script src="js/views-laporan.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>
