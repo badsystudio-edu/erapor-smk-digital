@@ -5,7 +5,7 @@
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const App = { views: {}, menu: [], S: { token: '', user: '', periode: '', boot: null, nilai: {} } };
+const App = { views: {}, menu: [], S: { token: '', user: '', periode: '', boot: null, nilai: {}, ext: {}, img: {} } };
 const S = App.S;
 window.App = App;
 const LS = {
@@ -92,17 +92,81 @@ const namaPemb = p => p ? `${(M.mapel[p.mapel_id] || {}).nama || '?'} — ${(M.r
 const me = () => (B().me || {});
 const adaRole = (...r) => r.indexOf(me().role) >= 0;
 
-// ---------- Cetak via iframe (Simpan sebagai PDF dari dialog cetak) ----------
-function cetakHtml(judul, html, landscape) {
+// ---------- Opsi cetak (ukuran kertas, margin, tanda tangan, nomor halaman) ----------
+const KERTAS = { A4: [210, 297], F4: [215, 330], Letter: [216, 279], Legal: [216, 356] };
+const OPSI_DEF = { kertas: 'A4', ml: 15, mr: 15, mt: 12, mb: 12, ttd: true, noawal: 1, posKs: 'kanan', namaWali: true };
+const opsiCetak = () => Object.assign({}, OPSI_DEF, LS.get('erapor_cetak', {}));
+function opsiBarHtml(o) {
+  o = o || opsiCetak(); const n = (k, t) => `<label class="oc">${t}<input type="number" data-oc="${k}" value="${o[k]}" min="0" max="60" style="width:58px"></label>`;
+  return `<div class="tools opsi-cetak"><label class="oc">Kertas<select data-oc="kertas">${Object.keys(KERTAS).map(k => `<option ${k === o.kertas ? 'selected' : ''}>${k}</option>`).join('')}</select></label>${n('ml', 'Kiri')}${n('mr', 'Kanan')}${n('mt', 'Atas')}${n('mb', 'Bawah')}
+    <label class="oc"><input type="checkbox" data-oc="ttd" ${o.ttd ? 'checked' : ''}> Dengan tanda tangan</label><label class="oc">Posisi TTD KS<select data-oc="posKs"><option value="kanan" ${o.posKs === 'kanan' ? 'selected' : ''}>Kanan</option><option value="tengah" ${o.posKs === 'tengah' ? 'selected' : ''}>Tengah</option></select></label>
+    <label class="oc"><input type="checkbox" data-oc="namaWali" ${o.namaWali ? 'checked' : ''}> Tampilkan nama wali</label><label class="oc">No. halaman awal<input type="number" data-oc="noawal" value="${o.noawal}" min="1" style="width:58px"></label></div>`;
+}
+function bacaOpsi(root) {
+  const o = opsiCetak();
+  $$('[data-oc]', root).forEach(i => { const k = i.dataset.oc; o[k] = i.type === 'checkbox' ? i.checked : (i.type === 'number' ? Number(i.value) : i.value); });
+  LS.set('erapor_cetak', o); return o;
+}
+function cetakHtml(judul, html, landscape, op) {
+  op = Object.assign({}, OPSI_DEF, op || {}); let w = KERTAS[op.kertas] || KERTAS.A4; if (landscape) w = [w[1], w[0]];
+  let n = Number(op.noawal) || 1; html = html.replace(/<!--PG-->/g, () => `<div class="pgno">${n++}</div>`);
+  const css = Array.from(document.styleSheets).filter(s => s.href && /style\.css/.test(s.href)).map(s => `<link rel="stylesheet" href="${s.href}">`).join('');
+  const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=${w[0]}mm"><title>${esc(judul)}</title>${css}<style>@page{size:${w[0]}mm ${w[1]}mm;margin:0}body{background:#fff;margin:0}.paper{box-shadow:none;margin:0;width:${w[0]}mm;min-height:${w[1]}mm;max-width:none;padding:${op.mt}mm ${op.mr}mm ${op.mb}mm ${op.ml}mm;position:relative;box-sizing:border-box;page-break-after:always}</style></head><body>${html}</body></html>`;
+  const win = window.open('', '_blank');   // tab baru: dialog cetak lebih andal di HP
+  if (win) { win.document.open(); win.document.write(doc); win.document.close(); setTimeout(() => { try { win.focus(); win.print(); } catch (e) { toast('Gagal membuka dialog cetak.', 'err'); } }, 700); return; }
   const f = document.createElement('iframe');
   f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
-  document.body.appendChild(f);
-  const css = Array.from(document.styleSheets).filter(s => s.href && /style\.css/.test(s.href)).map(s => `<link rel="stylesheet" href="${s.href}">`).join('');
-  f.contentDocument.open();
-  f.contentDocument.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(judul)}</title>${css}<style>@page{size:A4 ${landscape ? 'landscape' : 'portrait'};margin:0}body{background:#fff}.paper{box-shadow:none;margin:0 auto}</style></head><body>${html}</body></html>`);
-  f.contentDocument.close();
-  setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { toast('Gagal membuka dialog cetak.', 'err'); } setTimeout(() => f.remove(), 60000); }, 450);
+  document.body.appendChild(f); f.contentDocument.open(); f.contentDocument.write(doc); f.contentDocument.close();
+  setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) { toast('Gagal membuka dialog cetak.', 'err'); } setTimeout(() => f.remove(), 60000); }, 600);
 }
+
+// ---------- Referensi tambahan (dimuat sesuai kebutuhan, di-cache berversi) ----------
+async function ext(names) {
+  const need = {}; names.forEach(n => need[n] = (S.ext[n] || {}).ver || '');
+  const r = await call('ext.get', { tables: need }, { diam: names.every(n => S.ext[n]) }); if (!r) return false;
+  Object.keys(r).forEach(n => { if (!r[n].same) S.ext[n] = { ver: r[n].ver, rows: r[n].rows }; });
+  return true;
+}
+const X = n => (S.ext[n] || {}).rows || [];
+const Xi = n => idx(X(n));
+const extBasi = n => { if (S.ext[n]) S.ext[n].ver = ''; };
+
+// ---------- Gambar (foto siswa, TTD guru) ----------
+const SKI = ['sekolah:logo', 'sekolah:ttd', 'sekolah:kop', 'sekolah:logo_pemda'];
+async function muatGambar(ids) {
+  const perlu = Array.from(new Set((ids || []).concat(SKI))).filter(i => S.img[i] === undefined);
+  for (let i = 0; i < perlu.length; i += 80) {
+    const bagian = perlu.slice(i, i + 80), r = await call('gambar.get', { ids: bagian }, { diam: true, senyap: true });
+    bagian.forEach(id => { S.img[id] = (r && r.map[id]) || ''; });
+  }
+}
+/** Gambar sekolah (logo, ttd, kop, logo_pemda): dari penyimpanan baru, atau salinan lama di data sekolah. */
+const gbSekolah = k => S.img['sekolah:' + k] || ((B().sekolah || {})[k] || '');
+const imgTag = (id, css) => S.img[id] ? `<img src="${S.img[id]}" style="${css || ''}" alt="">` : '';
+/** Perkecil gambar sampai muat dalam batas panjang data URL (maksLen). JPEG: turunkan mutu dulu; PNG: kecilkan ukuran. */
+function ubahGambarFile(file, lebar, tinggi, tipe, maksLen) {
+  maksLen = maksLen || 43000;
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      let k = Math.min(1, lebar / img.width, (tinggi || 99999) / img.height), q = .85, d = '';
+      for (let i = 0; i < 40; i++) {
+        const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+        const x = c.getContext('2d'); if (tipe === 'image/jpeg') { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); } x.drawImage(img, 0, 0, c.width, c.height);
+        d = c.toDataURL(tipe, q); if (d.length <= maksLen) break;
+        if (tipe === 'image/jpeg' && q > .45) q -= .1; else k *= .85;
+        if (k < .08) break;
+      }
+      URL.revokeObjectURL(url); d.length <= maksLen ? res(d) : rej(new Error('Gambar terlalu besar. Pilih gambar yang lebih sederhana.'));
+    };
+    img.onerror = () => rej(new Error('Berkas bukan gambar yang valid (gunakan PNG atau JPG).')); img.src = url;
+  });
+}
+
+// ---------- Dimensi Profil Lulusan (8 dimensi) ----------
+const DPL = [['iman', 'Keimanan dan Ketakwaan terhadap Tuhan YME'], ['warga', 'Kewargaan'], ['nalar', 'Penalaran Kritis'], ['kreatif', 'Kreativitas'], ['kolab', 'Kolaborasi'], ['mandiri', 'Kemandirian'], ['sehat', 'Kesehatan'], ['komunikasi', 'Komunikasi']];
+const dplNama = k => (DPL.find(x => x[0] === k) || [k, k])[1];
+const PRED_KOKU = { '': '—', '1': 'Berkembang', '2': 'Cakap', '3': 'Mahir' };
 
 // ---------- Ekspor ----------
 function unduhExcel(nama, kepala, baris) {
