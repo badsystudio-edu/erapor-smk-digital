@@ -107,11 +107,22 @@ function bacaOpsi(root) {
   $$('[data-oc]', root).forEach(i => { const k = i.dataset.oc; o[k] = i.type === 'checkbox' ? i.checked : (i.type === 'number' ? Number(i.value) : i.value); });
   LS.set('erapor_cetak', o); return o;
 }
-function cetakHtml(judul, html, landscape, op) {
+/** Susun dokumen cetak lengkap. Margin memakai @page agar berlaku di SETIAP halaman (rapor panjang bisa lebih dari satu halaman). */
+function buatDokCetak(judul, html, landscape, op) {
   op = Object.assign({}, OPSI_DEF, op || {}); let w = KERTAS[op.kertas] || KERTAS.A4; if (landscape) w = [w[1], w[0]];
   let n = Number(op.noawal) || 1; html = html.replace(/<!--PG-->/g, () => `<div class="pgno">${n++}</div>`);
   const css = Array.from(document.styleSheets).filter(s => s.href && /style\.css/.test(s.href)).map(s => `<link rel="stylesheet" href="${s.href}">`).join('');
-  const doc = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=${w[0]}mm"><title>${esc(judul)}</title>${css}<style>@page{size:${w[0]}mm ${w[1]}mm;margin:0}body{background:#fff;margin:0}.paper{box-shadow:none;margin:0;width:${w[0]}mm;min-height:${w[1]}mm;max-width:none;padding:${op.mt}mm ${op.mr}mm ${op.mb}mm ${op.ml}mm;position:relative;box-sizing:border-box;page-break-after:always}</style></head><body>${html}</body></html>`;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=${w[0]}mm"><title>${esc(judul)}</title>${css}<style>
+@page{size:${w[0]}mm ${w[1]}mm;margin:${op.mt}mm ${op.mr}mm ${op.mb}mm ${op.ml}mm}
+html,body{margin:0;background:#fff}
+.paper{box-shadow:none;margin:0;width:auto;min-height:0;max-width:none;padding:0;position:static;box-sizing:border-box;page-break-after:always;break-after:page}
+.paper:last-child{page-break-after:auto;break-after:auto}
+.paper.cert{padding:8mm}.paper tr,.paper .ttd,.paper .foto{page-break-inside:avoid;break-inside:avoid}.paper thead{display:table-header-group}
+.paper .pgno{position:static;margin-top:6px}
+</style></head><body>${html}</body></html>`;
+}
+function cetakHtml(judul, html, landscape, op) {
+  const doc = buatDokCetak(judul, html, landscape, op);
   const win = window.open('', '_blank');   // tab baru: dialog cetak lebih andal di HP
   if (win) { win.document.open(); win.document.write(doc); win.document.close(); setTimeout(() => { try { win.focus(); win.print(); } catch (e) { toast('Gagal membuka dialog cetak.', 'err'); } }, 700); return; }
   const f = document.createElement('iframe');
