@@ -171,3 +171,11 @@ textarea.cell{min-height:34px;resize:vertical}.cell.low{color:var(--bad);font-we
 
 .paper .ttd>div{box-sizing:border-box}.paper .ttd div div{width:auto}
 .paper .sig{height:60px;display:flex;align-items:center;justify-content:center}.paper .sig img{display:block;max-height:56px;max-width:100%;margin:0}
+
+/* Kop gambar penuh: selebar isi rapor (tepi kiri sampai tepi kanan), tinggi mengikuti proporsi */
+.paper .kop.penuh{padding:0 0 4px}.paper .kop.penuh img{display:block;width:100%;max-width:100%;max-height:55mm;height:auto;object-fit:contain;margin:0}
+/* Identitas peserta didik pada rapor: nama pada baris sendiri sehingga tidak turun ke bawah */
+.paper table.id.rapor{table-layout:fixed;width:100%}
+.paper table.id.rapor td{vertical-align:middle;padding:2px 4px;overflow-wrap:anywhere}
+.paper table.id.rapor td.lb{white-space:nowrap;overflow-wrap:normal}
+.paper table.id.rapor td.nm{white-space:nowrap;overflow-wrap:normal;font-size:13px}

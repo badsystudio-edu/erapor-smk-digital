@@ -214,7 +214,7 @@ App.views.pengguna = async function (el) {
 };
 
 // ---------------- Pengaturan sekolah ----------------
-const GAMBAR_SEKOLAH = [['logo', 'Logo sekolah', 300, 'image/png'], ['logo_pemda', 'Logo pemda / dinas (opsional)', 300, 'image/png'], ['ttd', 'Tanda tangan kepala sekolah (PNG transparan)', 400, 'image/png'], ['kop', 'Kop surat penuh (opsional, menggantikan logo + nama di kop)', 1100, 'image/jpeg']];
+const GAMBAR_SEKOLAH = [['logo', 'Logo sekolah', 300, 'image/png'], ['logo_pemda', 'Logo pemda / dinas (opsional)', 300, 'image/png'], ['ttd', 'Tanda tangan kepala sekolah (PNG transparan)', 400, 'image/png'], ['kop', 'Kop surat penuh (opsional, melebar sampai tepi kiri-kanan isi rapor)', 1500, 'image/jpeg']];
 App.views.pengaturan = async function (el) {
   const s = Object.assign({}, B().sekolah || {}); GAMBAR_SEKOLAH.forEach(([k]) => delete s[k]);   // gambar disimpan terpisah
   const F = (k, t, tp) => `<div><label>${t}</label><input data-k="${k}" type="${tp || 'text'}" value="${esc(s[k] || '')}"></div>`;

@@ -80,7 +80,7 @@ const rapiMapel = (arr, ft) => arr.sort((a, b) => (ft(a).kUrut - ft(b).kUrut) ||
 const pembRombel = rid => { const tk = (M.rombel[rid] || {}).tingkat; return rapiMapel((B().pembelajaran || []).filter(p => p.rombel_id === rid), p => infoMapel(p.mapel_id, tk, 'rapor')); };
 const opsiRombel = (l, v) => l.map(r => `<option value="${r.id}" ${r.id === v ? 'selected' : ''}>${esc(r.nama)}</option>`).join('');
 function kopHtml(s, polos) {
-  if (gbSekolah('kop')) return `<div class="kop"><img src="${gbSekolah('kop')}" alt=""></div>`;
+  if (gbSekolah('kop')) return `<div class="kop penuh"><img src="${gbSekolah('kop')}" alt=""></div>`;
   return `<div class="kop" style="overflow:hidden">${gbSekolah('logo') ? `<img src="${gbSekolah('logo')}" style="float:left;max-height:70px" alt="">` : ''}${gbSekolah('logo_pemda') && !polos ? `<img src="${gbSekolah('logo_pemda')}" style="float:right;max-height:70px" alt="">` : ''}<b style="font-size:16px">${esc((s.nama || '').toUpperCase())}</b><br>${esc(s.alamat || '')}${s.npsn ? '<br>NPSN: ' + esc(s.npsn) : ''}</div>`;
 }
 function ttdBlok(rid, op) {
@@ -99,9 +99,11 @@ function raporHtml(sw, L, rid, op) {
   const eks = (B().ekskul || []).map(e => { const x = ((L.ekskul[per + '|' + e.id] || {})[sw.id]) || {}; return x.p ? `<tr><td>${esc(e.nama)}</td><td class="c">${esc(x.p)}</td><td>${esc(x.k || '')}</td></tr>` : ''; }).join('');
   const kk = ((L.koku || {})[sw.id] || []).map(k => `<tr><td width="26%">${esc(k.kelompok)}</td><td>${esc(k.desk)}</td></tr>`).join('');
   return `<div class="paper">${kopHtml(s)}<h2>LAPORAN HASIL BELAJAR (RAPOR)</h2>
-  <table class="id"><tr><td width="22%">Nama Peserta Didik</td><td width="3%">:</td><td><b>${esc(sw.nama)}</b></td><td width="18%">Kelas</td><td width="3%">:</td><td>${esc(rb.nama)}</td></tr>
-  <tr><td>NISN / NIS</td><td>:</td><td>${esc(sw.nisn)} / ${esc(sw.nis)}</td><td>Periode</td><td>:</td><td>${esc(per)}</td></tr>
-  <tr><td>Sekolah</td><td>:</td><td>${esc(s.nama)}</td><td>Kompetensi Keahlian</td><td>:</td><td>${esc(rb.jurusan)}</td></tr></table>
+  <table class="id rapor"><colgroup><col style="width:21%"><col style="width:2%"><col style="width:33%"><col style="width:16%"><col style="width:2%"><col style="width:26%"></colgroup>
+  <tr><td class="lb">Nama Peserta Didik</td><td>:</td><td colspan="4" class="nm"><b>${esc(sw.nama)}</b></td></tr>
+  <tr><td class="lb">NISN / NIS</td><td>:</td><td>${esc(sw.nisn)} / ${esc(sw.nis)}</td><td class="lb">Kelas</td><td>:</td><td>${esc(rb.nama)}</td></tr>
+  <tr><td class="lb">Sekolah</td><td>:</td><td>${esc(s.nama)}</td><td class="lb">Periode</td><td>:</td><td>${esc(per)}</td></tr>
+  <tr><td class="lb">Kompetensi Keahlian</td><td>:</td><td colspan="4">${esc(rb.jurusan)}</td></tr></table>
   <table><thead><tr><th class="c" width="5%">No</th><th width="26%">Mata Pelajaran</th><th class="c" width="9%">Nilai</th><th class="c" width="9%">Sikap</th><th>Capaian Kompetensi</th></tr></thead><tbody>${baris || '<tr><td colspan="5" class="c">Belum ada nilai</td></tr>'}</tbody></table>
   ${kk ? `<table><thead><tr><th colspan="2">Kokurikuler</th></tr></thead><tbody>${kk}</tbody></table>` : ''}
   ${eks ? `<table><thead><tr><th>Ekstrakurikuler</th><th class="c" width="12%">Predikat</th><th>Keterangan</th></tr></thead><tbody>${eks}</tbody></table>` : ''}
