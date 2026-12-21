@@ -23,7 +23,7 @@ App.views.nilai = async function (el, arg) {
     <span class="saved" id="n-st">Tersimpan ✓</span><span class="sp"></span><span id="n-info" class="crumb"></span>
     <button class="btn s" id="n-tp"><i class="fa-solid fa-list-check"></i> Tujuan Pembelajaran</button><button class="btn s" id="n-auto"><i class="fa-solid fa-wand-magic-sparkles"></i> Isi deskripsi otomatis</button><button class="btn s" id="n-xls"><i class="fa-solid fa-file-excel"></i> Excel</button></div>
     <div class="note info" style="margin-bottom:10px">Nilai tersimpan otomatis. Anda dapat menempel (paste) kolom nilai dari Excel. Nilai di bawah KKM tampil merah.</div>
-    <div class="tbl-wrap"><table class="t"><thead><tr><th>No</th><th>Nama Siswa</th><th>Nilai</th><th>Sikap</th><th style="min-width:280px">Deskripsi Capaian</th></tr></thead><tbody id="n-body"></tbody></table></div></div></div>`;
+    <div class="tbl-wrap"><table class="t resp"><thead><tr><th>No</th><th>Nama Siswa</th><th>Nilai</th><th>Sikap</th><th style="min-width:280px">Deskripsi Capaian</th></tr></thead><tbody id="n-body"></tbody></table></div></div></div>`;
   const badge = $('#n-st', el); let data = null, editable = false, saver = null;
   const gambar = () => {
     const p = M.pemb[cur], kkm = Number(p.kkm) || 75, ss = siswaRombel(p.rombel_id), v = (data && data.nilai) || {};
@@ -90,7 +90,7 @@ App.views.wali = async function (el, arg) {
   const badge = $('#w-st', el);
   const gambar = () => {
     const ss = siswaRombel(rid), w = x => data[x] || {}, ek = Object.keys(ekskul).length ? (B().ekskul || []) : (B().ekskul || []);
-    let h = '<div class="tbl-wrap"><table class="t"><thead><tr><th>No</th><th>Nama Siswa</th>';
+    let h = '<div class="tbl-wrap"><table class="t resp"><thead><tr><th>No</th><th>Nama Siswa</th>';
     if (tab === 'hadir') h += '<th>Sakit</th><th>Izin</th><th>Tanpa Keterangan</th></tr></thead><tbody>' + ss.map((s, i) => `<tr data-s="${s.id}"><td>${i + 1}</td><td>${esc(s.nama)}</td>${['s', 'i', 'a'].map(f => `<td><input class="cell num" data-f="${f}" inputmode="numeric" value="${esc(w(s.id)[f] || '')}"></td>`).join('')}</tr>`).join('');
     if (tab === 'catat') h += '<th style="min-width:300px">Catatan Wali Kelas</th></tr></thead><tbody>' + ss.map((s, i) => `<tr data-s="${s.id}"><td>${i + 1}</td><td>${esc(s.nama)}</td><td><textarea class="cell" rows="1" data-f="cat">${esc(w(s.id).cat || '')}</textarea></td></tr>`).join('');
     if (tab === 'naik') h += '<th>Status</th><th>Ke Kelas / Keterangan</th></tr></thead><tbody>' + ss.map((s, i) => `<tr data-s="${s.id}"><td>${i + 1}</td><td>${esc(s.nama)}</td><td><select class="cell sel" data-f="k">${['', 'Naik', 'Tidak Naik', 'Lulus', 'Tidak Lulus'].map(k => `<option ${k === (w(s.id).k || '') ? 'selected' : ''} value="${k}">${k || '—'}</option>`).join('')}</select></td><td><input class="cell" data-f="kk" value="${esc(w(s.id).kk || '')}" placeholder="mis. XI TKJ 1"></td></tr>`).join('');
@@ -123,7 +123,7 @@ App.views.ekskul = async function (el) {
   if (!list.length) { el.innerHTML = pageH('Nilai Ekstrakurikuler', 'Penilaian') + '<div class="card"><div class="empty">Anda bukan pembina ekstrakurikuler.</div></div>'; return; }
   let eid = list[0].id, rid = (B().rombel || [])[0] ? urut(B().rombel, r => r.nama)[0].id : '', data = {}, saver = null;
   el.innerHTML = pageH('Nilai Ekstrakurikuler', 'Penilaian') + `<div class="card"><div class="bd"><div class="tools"><select id="e-e">${list.map(e => `<option value="${e.id}">${esc(e.nama)}</option>`).join('')}</select><select id="e-r">${urut(B().rombel || [], r => r.nama).map(r => `<option value="${r.id}">${esc(r.nama)}</option>`).join('')}</select><span class="saved" id="e-st">Tersimpan ✓</span></div><div id="e-body"><div class="sk"></div></div></div></div>`;
-  const gambar = () => { const ss = siswaRombel(rid); $('#e-body', el).innerHTML = `<div class="tbl-wrap"><table class="t"><thead><tr><th>No</th><th>Nama Siswa</th><th>Predikat</th><th>Keterangan</th></tr></thead><tbody>${ss.map((s, i) => { const x = data[s.id] || {}; return `<tr data-s="${s.id}"><td>${i + 1}</td><td>${esc(s.nama)}</td><td><select class="cell sel" data-f="p">${opsiSikap(x.p || '')}</select></td><td><input class="cell" data-f="k" value="${esc(x.k || '')}"></td></tr>`; }).join('') || '<tr><td colspan="4" class="empty">Tidak ada siswa.</td></tr>'}</tbody></table></div>`; };
+  const gambar = () => { const ss = siswaRombel(rid); $('#e-body', el).innerHTML = `<div class="tbl-wrap"><table class="t resp"><thead><tr><th>No</th><th>Nama Siswa</th><th>Predikat</th><th>Keterangan</th></tr></thead><tbody>${ss.map((s, i) => { const x = data[s.id] || {}; return `<tr data-s="${s.id}"><td>${i + 1}</td><td>${esc(s.nama)}</td><td><select class="cell sel" data-f="p">${opsiSikap(x.p || '')}</select></td><td><input class="cell" data-f="k" value="${esc(x.k || '')}"></td></tr>`; }).join('') || '<tr><td colspan="4" class="empty">Tidak ada siswa.</td></tr>'}</tbody></table></div>`; };
   async function muat() { const r = await call('ekskul.get', { ekskul_id: eid }); if (!r) return; data = r.data || {}; gambar();
     saver = AutoSaver(async q => !!(await call('ekskul.simpan', { ekskul_id: eid, perubahan: q }, { diam: true })), $('#e-st', el)); App.saverAktif = saver; }
   await muat();

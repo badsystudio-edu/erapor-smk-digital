@@ -24,7 +24,7 @@
       <h2><i class="fa-solid fa-right-to-bracket"></i> MASUK</h2>
       <p class="sub">Silahkan Masuk Untuk Memulai Aplikasi</p>
       <div class="field"><label>Username</label><input id="lg-user" autocomplete="username" placeholder="Isi dengan pengguna"></div>
-      <div class="field"><label>Password</label><input id="lg-pass" type="password" autocomplete="current-password" placeholder="Ketikkan Kata Sandi"><button type="button" class="eye" id="lg-eye" aria-label="Tampilkan sandi"><i class="fa-regular fa-eye-slash"></i></button></div>
+      <div class="field"><label>Password</label><input id="lg-pass" type="password" autocomplete="current-password" placeholder="Ketikkan Kata Sandi"><button type="button" class="eye" id="lg-eye" aria-label="Tampilkan sandi" style="font-size:11px;width:62px">Lihat</button></div>
       <div class="field"><label>Sekolah</label><select id="lg-sekolah"><option>Memuat…</option></select></div>
       <div class="field"><label>Semester</label><select id="lg-periode"><option value="">Pilih Semester</option></select></div>
       <div class="lupa"><a href="#reset" id="lnk-lupa">Lupa Password ?</a></div>
@@ -38,16 +38,16 @@
 <!-- ============ APLIKASI ============ -->
 <div id="app" hidden>
   <aside id="sidebar">
-    <div class="brand"><span class="logo-box">eR</span><b>e-Rapor SMK</b><button id="btn-collapse" aria-label="Ciutkan menu"><i class="fa-solid fa-angles-left"></i></button></div>
+    <div class="brand"><span class="logo-box">eR</span><b>e-Rapor SMK</b><button id="btn-collapse" aria-label="Ciutkan menu">&laquo;</button></div>
     <nav id="menu"></nav>
   </aside>
   <div id="scrim"></div>
   <div id="main">
     <header id="topbar">
-      <button id="btn-burger" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+      <button id="btn-burger" aria-label="Menu">&#9776;</button>
       <div class="ttl" id="ttl">Aplikasi e-Rapor</div>
       <div class="usr" id="usr">
-        <button id="usr-btn"><span class="av"><i class="fa-solid fa-user"></i></span><span class="nm" id="usr-nm"></span></button>
+        <button id="usr-btn"><span class="av" id="av">U</span><span class="nm" id="usr-nm"></span></button>
         <div class="dd" id="usr-dd" hidden>
           <div class="who"><b id="dd-nm"></b><small id="dd-role"></small></div>
           <a data-go="profil"><i class="fa-regular fa-user"></i> Profil</a>
@@ -59,7 +59,7 @@
     </header>
     <div id="progressbar"></div>
     <main id="view"></main>
-    <footer id="foot">Aplikasi e-Rapor SMK Digital | Versi <span id="ver">1.1.4</span> | Badsy Studio · Mengacu pada Panduan e-Rapor SMK 2025.1</footer>
+    <footer id="foot">Aplikasi e-Rapor SMK Digital | Versi <span id="ver">1.1.5</span> | Badsy Studio · Mengacu pada Panduan e-Rapor SMK 2025.1</footer>
   </div>
 </div>
 

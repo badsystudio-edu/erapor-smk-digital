@@ -105,7 +105,7 @@ App.muatBoot = async function (paksa) {
   if (!r) return false;
   if (r.unchanged) return true;
   S.boot = r; LS.set('erapor_boot_' + S.user, { ver: r.ver, d: r }); S.serverVer = r.v;
-  gambarMenu(); $('#usr-nm').textContent = me().nama || S.user; $('#dd-nm').textContent = me().nama || S.user; $('#dd-role').textContent = ({ admin: 'Administrator', kepsek: 'Kepala Sekolah', guru: 'Guru', siswa: 'Siswa' })[me().role] || '';
+  gambarMenu(); $('#usr-nm').textContent = me().nama || S.user; $('#dd-nm').textContent = me().nama || S.user; $('#av').textContent = String(me().nama || S.user || 'U').trim().charAt(0).toUpperCase(); $('#dd-role').textContent = ({ admin: 'Administrator', kepsek: 'Kepala Sekolah', guru: 'Guru', siswa: 'Siswa' })[me().role] || '';
   if (paksa) App.render();
   return true;
 };
@@ -113,13 +113,13 @@ App.muatBoot = async function (paksa) {
 async function mulai() {
   $('#login-screen').hidden = true; $('#app').hidden = false;
   const cache = LS.get('erapor_boot_' + S.user, null);
-  if (cache && cache.d) { S.boot = cache.d; gambarMenu(); $('#usr-nm').textContent = me().nama || S.user; $('#dd-nm').textContent = me().nama || ''; App.render(); }
+  if (cache && cache.d) { S.boot = cache.d; gambarMenu(); $('#usr-nm').textContent = me().nama || S.user; $('#dd-nm').textContent = me().nama || ''; $('#av').textContent = String(me().nama || S.user || 'U').trim().charAt(0).toUpperCase(); App.render(); }
   else $('#view').innerHTML = '<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
   const ada = !!S.boot, ver0 = ada ? S.boot.ver : null;
   const ok = await call('boot', { v: '' }, { diam: ada });     // selalu segarkan sekali setelah login
   if (!ok) return;
   S.boot = ok; LS.set('erapor_boot_' + S.user, { ver: ok.ver, d: ok });
-  gambarMenu(); $('#usr-nm').textContent = me().nama; $('#dd-nm').textContent = me().nama; $('#dd-role').textContent = ({ admin: 'Administrator', kepsek: 'Kepala Sekolah', guru: 'Guru', siswa: 'Siswa' })[me().role];
+  gambarMenu(); $('#usr-nm').textContent = me().nama; $('#dd-nm').textContent = me().nama; $('#av').textContent = String(me().nama || S.user || 'U').trim().charAt(0).toUpperCase(); $('#dd-role').textContent = ({ admin: 'Administrator', kepsek: 'Kepala Sekolah', guru: 'Guru', siswa: 'Siswa' })[me().role];
   if (!ada || ver0 !== ok.ver || RENDER_AMAN.test((location.hash || '#dashboard').slice(1))) App.render();
   if (me().role === 'guru') App.prefetch();
 }
@@ -156,16 +156,19 @@ async function masuk() {
 }
 
 /** Perkecil pratinjau kertas agar muat di lebar layar (HP) tanpa mengubah tata letak A4. */
+function labelTabel() {   // beri label kolom pada tabel input agar bisa tampil sebagai kartu di layar sempit
+  $$('table.t.resp').forEach(t => { const hs = $$('thead tr:last-child th', t).map(h => h.textContent.trim()); $$('tbody tr', t).forEach(tr => $$(':scope > td', tr).forEach((td, i) => { const l = hs[i] || ''; if (td.dataset.l !== l) td.dataset.l = l; td.classList.toggle('no', l === 'No'); td.classList.toggle('nm', /^Nama/.test(l)); })); });
+}
 function skalaPreview() {
   $$('.pv').forEach(box => { const w = box.clientWidth - 20; if (w <= 0) return; $$('.paper', box).forEach(p => { p.style.zoom = ''; const pw = p.offsetWidth; if (pw > 0 && w < pw) p.style.zoom = (w / pw).toFixed(3); }); });
 }
 document.addEventListener('DOMContentLoaded', () => {
-  const ob = new MutationObserver(debounce(skalaPreview, 60)); ob.observe($('#view'), { childList: true, subtree: true }); window.addEventListener('resize', debounce(skalaPreview, 120));
+  const ob = new MutationObserver(debounce(() => { skalaPreview(); labelTabel(); }, 40)); ob.observe($('#view'), { childList: true, subtree: true }); window.addEventListener('resize', debounce(skalaPreview, 120));
   const tema = LS.get('erapor_tema', 'terang'); document.documentElement.dataset.tema = tema;
   if (LS.get('erapor_ciut', false)) document.body.classList.add('ciut');
   $('#lg-btn').onclick = masuk;
   ['lg-user', 'lg-pass'].forEach(i => $('#' + i).addEventListener('keydown', e => { if (e.key === 'Enter') masuk(); }));
-  $('#lg-eye').onclick = () => { const p = $('#lg-pass'); p.type = p.type === 'password' ? 'text' : 'password'; };
+  $('#lg-eye').onclick = () => { const p = $('#lg-pass'), t = p.type === 'password'; p.type = t ? 'text' : 'password'; $('#lg-eye').textContent = t ? 'Sembunyi' : 'Lihat'; };
   ['lnk-lupa', 'lnk-reset'].forEach(i => $('#' + i).addEventListener('click', e => { e.preventDefault(); toast('Hubungi administrator sekolah untuk mereset password Anda.'); }));
   $('#lnk-panduan').addEventListener('click', e => { e.preventDefault(); toast('Panduan: masuk dengan akun yang dibuat administrator, lalu ganti password awal.'); });
   $('#btn-burger').onclick = () => document.body.classList.toggle('buka'); $('#scrim').onclick = () => document.body.classList.remove('buka');
